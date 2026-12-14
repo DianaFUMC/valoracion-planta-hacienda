@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valoración de planta — Secretaría de Hacienda, Bello</title>
+<style>
+  :root {
+    --fg: #1a1a1a; --fg-muted: #6b6b6b; --bg: #f7f6f3; --panel: #ffffff;
+    --border: #e0ddd6; --ok: #2f7d4f; --accent: #8a4a2f;
+    --serif: Georgia, 'Times New Roman', serif; --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); }
+  .wrap { padding: 28px; max-width: 1280px; margin: 0 auto; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: 28px; margin: 0; }
+  p.sub { color: var(--fg-muted); font-size: 14.5px; margin: 8px 0 24px; max-width: 76ch; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 11.5px; font-weight: 600; color: var(--fg-muted); text-transform: uppercase; letter-spacing: .03em; }
+  .card .num { font-family: var(--serif); font-size: 22px; }
+  .card .foot { font-size: 12px; color: var(--fg-muted); margin-top: 4px; }
+  h2.section { font-family: var(--serif); font-weight: 400; font-size: 21px; margin: 34px 0 8px; }
+  p.section-note { color: var(--fg-muted); font-size: 12.5px; margin: 0 0 14px; max-width: 80ch; }
+  .dir { margin-bottom: 30px; }
+  .dir h3 { font-weight: 600; font-size: 15px; margin: 0 0 8px; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { color: var(--fg-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.off td { color: var(--fg-muted); text-decoration: line-through; }
+  tr.off td.nostrike { text-decoration: none; }
+  tr.groupline td { padding-top: 14px; border-top: 1px solid var(--border); }
+  tr.subtotal td, tr.total td { font-weight: 600; border-top: 1px solid var(--fg); border-bottom: none; background: #efece5; }
+  .tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--fg-muted); white-space: nowrap; }
+  .tag.existente { color: var(--fg); }
+  .tag.adicional { color: var(--ok); border-color: var(--ok); }
+  .tag.aplica { color: var(--ok); border-color: var(--ok); }
+  .tag.noaplica { color: var(--fg-muted); }
+  input.toggle { width: 17px; height: 17px; cursor: pointer; }
+  .expand-btn { font-size: 13px; background: none; border: none; color: var(--fg-muted); cursor: pointer; padding: 2px 4px; }
+  .expand-btn:hover { color: var(--fg); }
+  tr.detail-row td { background: #efece5; white-space: normal; }
+  .factores { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px 20px; font-size: 12px; padding: 8px 0; }
+  .factores div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted var(--border); padding-bottom: 2px; }
+  .factores span.lbl { color: var(--fg-muted); }
+  .param { display: flex; align-items: center; gap: 10px; margin: 8px 0 18px; font-size: 12.5px; color: var(--fg-muted); flex-wrap: wrap; }
+  .param input { width: 110px; font-family: inherit; font-size: inherit; padding: 4px 7px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--fg); }
+  .notes { margin-top: 24px; font-size: 12.5px; color: var(--fg-muted); }
+  .notes summary { cursor: pointer; color: var(--fg); font-size: 14px; margin-bottom: 8px; }
+  .notes ul { margin: 0; padding-left: 1.2em; }
+  .notes li { margin-bottom: 6px; }
+  .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .btn { font-family: inherit; font-size: 12.5px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--fg); cursor: pointer; }
+  .btn:hover { border-color: var(--fg-muted); }
+  footer.page-foot { text-align: center; color: var(--fg-muted); font-size: 11.5px; margin-top: 40px; padding-bottom: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Valoración de planta — Secretaría de Hacienda, Bello</h1>
+  <p class="sub">Costeo cargo por cargo de las 28 plazas de Tesorería y Cobro Coactivo, con salarios, prestaciones sociales, aportes patronales, auxilio de transporte y dotación, cada uno aplicado según corresponda por ley a la asignación básica de 2026.</p>
+
+  <div class="cards" id="tarjetas">
+    <div class="card"><h3>Plazas incluidas</h3><div class="num" id="tarj-incluidas">—</div><div class="foot">de 28 cargos</div></div>
+    <div class="card"><h3>Salarios anuales</h3><div class="num" id="tarj-salarios">—</div><div class="foot">básico + auxilio de transporte</div></div>
+    <div class="card"><h3>Prestaciones anuales</h3><div class="num" id="tarj-prestaciones">—</div><div class="foot">cesantías, primas, vacaciones, bonificaciones</div></div>
+    <div class="card"><h3>Aportes patronales anuales</h3><div class="num" id="tarj-aportes">—</div><div class="foot">salud, pensión, ARL, parafiscales</div></div>
+    <div class="card"><h3>Costo total anual</h3><div class="num" id="tarj-total-anual">—</div><div class="foot">mensual: <span id="tarj-total-mensual">—</span></div></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="btn-todas" type="button">Incluir las 28 plazas</button>
+    <button class="btn" id="btn-solo-existente" type="button">Solo planta existente (16)</button>
+    <button class="btn" id="btn-ninguna" type="button">Deshabilitar todas</button>
+  </div>
+
+  <h2 class="section" id="consolidado">1 · Consolidado por dependencia y cargo</h2>
+  <p class="section-note">Agrupa los cargos incluidos (tabla de la sección 2) por dependencia, nivel, denominación y código-grado, y muestra cuánto de su costo corresponde a salarios, cuánto a prestaciones sociales y cuánto a aportes a cargo del empleador. La dotación se muestra aparte por ser una prestación en especie.</p>
+  <div id="consolidado-tablas"></div>
+
+  <h2 class="section" id="detalle">2 · Detalle por cargo</h2>
+  <p class="section-note">Cada fila es un cargo tal como está definido en la planta. Marca o desmarca la casilla para priorizar el escenario que quieras costear; el auxilio de transporte y la dotación se calculan automáticamente según la asignación básica frente al tope legal de 2 SMLMV de 2026 ($3.501.810) y no son editables fila por fila. Usa «Ver factores» para abrir el detalle de cada concepto prestacional.</p>
+  <div class="param">
+    <label for="dotacion-input">Costo estimado de una entrega de dotación (vestido + calzado):</label>
+    <input id="dotacion-input" type="number" min="0" step="10000">
+    <span>× 3 entregas al año, solo para quien tenga derecho. Ajusta este valor al costo real de Bello.</span>
+  </div>
+  <div id="tablas"></div>
+
+  <details class="notes">
+    <summary>Notas y fuentes</summary>
+    <ul>
+      <li>Salario mínimo 2026: $1.750.905; auxilio de transporte 2026: $249.095/mes para quien gane hasta 2 SMLMV ($3.501.810) — Decretos 1469 y 1470 de 2025, Ministerio del Trabajo.</li>
+      <li>La dotación (vestido y calzado de labor) la deben recibir, 3 veces al año, los empleados con asignación básica de hasta 2 SMLMV — Ley 70 de 1988 y Decreto 1978 de 1989 para el sector público. La ley no fija su valor en pesos; el de este tablero es una estimación que puedes ajustar arriba.</li>
+      <li>Prestaciones y aportes se calculan sobre la asignación básica anual, con las tasas del Factor prestacional 2026 del Municipio de Bello (cesantías, intereses, primas, vacaciones, bonificaciones y aportes a salud, pensión, ARL y parafiscales).</li>
+      <li>Marcar o desmarcar un cargo en la sección 2 solo cambia este escenario de costeo; no modifica la planta real ni el estudio de cargas de trabajo.</li>
+      <li>La selección de cargos y el valor de dotación se guardan únicamente en este navegador (localStorage); no se comparten con nadie más que abra el archivo.</li>
+    </ul>
+  </details>
+
+  <footer class="page-foot">Secretaría de Hacienda de Bello — tablero de valoración de planta, copia estática.</footer>
+</div>
+
+<script>
+(function () {
+  const CARGOS = [{"id": "EX-01", "direccion": "Tesorería", "dependencia_origen": "Dirección Administrativa de Pagos", "tipo_plaza": "Existente", "nivel": "Directivo", "denominacion": "Director Administrativo", "codigo_grado": "009-01", "situacion": "Vacante definitiva", "incluir_default": true, "basico_mensual": 11463637, "factor_aplicado": 0.72252, "basico_anual": 137563644, "factor_anual": 99392484.06, "costo_mensual": 19746344.01, "costo_anual": 236956128.06}, {"id": "EX-02", "direccion": "Tesorería", "dependencia_origen": "Dirección Administrativa de Pagos", "tipo_plaza": "Existente", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-02", "situacion": "Vacante temporal", "incluir_default": true, "basico_mensual": 7158811, "factor_aplicado": 0.72252, "basico_anual": 85905732, "factor_anual": 62068609.48, "costo_mensual": 12331195.12, "costo_anual": 147974341.48}, {"id": "EX-03", "direccion": "Tesorería", "dependencia_origen": "Dirección Administrativa de Pagos", "tipo_plaza": "Existente", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-02", "situacion": "Provisto", "incluir_default": true, "basico_mensual": 7158811, "factor_aplicado": 0.72252, "basico_anual": 85905732, "factor_anual": 62068609.48, "costo_mensual": 12331195.12, "costo_anual": 147974341.48}, {"id": "EX-04", "direccion": "Tesorería", "dependencia_origen": "Dirección Administrativa de Pagos", "tipo_plaza": "Existente", "nivel": "Técnico", "denominacion": "Técnico Operativo", "codigo_grado": "314-03", "situacion": "Provisto", "incluir_default": true, "basico_mensual": 4356269, "factor_aplicado": 0.72252, "basico_anual": 52275228, "factor_anual": 37769897.73, "costo_mensual": 7503760.48, "costo_anual": 90045125.73}, {"id": "EX-05", "direccion": "Tesorería", "dependencia_origen": "Dirección Administrativa de Pagos", "tipo_plaza": "Existente", "nivel": "Asistencial", "denominacion": "Auxiliar Administrativo", "codigo_grado": "407-03", "situacion": "Provisto", "incluir_default": true, "basico_mensual": 4239626, "factor_aplicado": 0.72252, "basico_anual": 50875512, "factor_anual": 36758574.93, "costo_mensual": 7302840.58, "costo_anual": 87634086.93}, {"id": "EX-06", "direccion": "Tesorería", "dependencia_origen": "Dirección Administrativa de Pagos", "tipo_plaza": "Existente", "nivel": "Asistencial", "denominacion": "Auxiliar Administrativo", "codigo_grado": "407-03", "situacion": "Provisto", "incluir_default": true, "basico_mensual": 4239626, "factor_aplicado": 0.72252, "basico_anual": 50875512, "factor_anual": 36758574.93, "costo_mensual": 7302840.58, "costo_anual": 87634086.93}, {"id": "EX-07", "direccion": "Tesorería", "dependencia_origen": "Dirección Administrativa de Pagos", "tipo_plaza": "Existente", "nivel": "Asistencial", "denominacion": "Auxiliar Administrativo", "codigo_grado": "407-02", "situacion": "Provisto", "incluir_default": true, "basico_mensual": 3471532, "factor_aplicado": 0.72252, "basico_anual": 41658384, "factor_anual": 30099015.61, "costo_mensual": 5979783.3, "costo_anual": 71757399.61}, {"id": "EX-08", "direccion": "Tesorería", "dependencia_origen": "Dirección Administrativa de Pagos", "tipo_plaza": "Existente", "nivel": "Asistencial", "denominacion": "Auxiliar Administrativo", "codigo_grado": "407-02", "situacion": "Provisto", "incluir_default": true, "basico_mensual": 3471532, "factor_aplicado": 0.72252, "basico_anual": 41658384, "factor_anual": 30099015.61, "costo_mensual": 5979783.3, "costo_anual": 71757399.61}, {"id": "EX-09", "direccion": "Cobro Coactivo", "dependencia_origen": "Dirección Administrativa de Ejecuciones Fiscales", "tipo_plaza": "Existente", "nivel": "Directivo", "denominacion": "Director Administrativo", "codigo_grado": "009-02", "situacion": "Provisto", "incluir_default": true, "basico_mensual": 12231391, "factor_aplicado": 0.72252, "basico_anual": 146776692, "factor_anual": 106049095.5, "costo_mensual": 21068815.63, "costo_anual": 252825787.5}, {"id": "EX-10", "direccion": "Cobro Coactivo", "dependencia_origen": "Dirección Administrativa de Ejecuciones Fiscales", "tipo_plaza": "Existente", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-02", "situacion": "Provisto", "incluir_default": true, "basico_mensual": 7158811, "factor_aplicado": 0.72252, "basico_anual": 85905732, "factor_anual": 62068609.48, "costo_mensual": 12331195.12, "costo_anual": 147974341.48}, {"id": "EX-11", "direccion": "Cobro Coactivo", "dependencia_origen": "Dirección Administrativa de Ejecuciones Fiscales", "tipo_plaza": "Existente", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-02", "situacion": "Provisto", "incluir_default": true, "basico_mensual": 7158811, "factor_aplicado": 0.72252, "basico_anual": 85905732, "factor_anual": 62068609.48, "costo_mensual": 12331195.12, "costo_anual": 147974341.48}, {"id": "EX-12", "direccion": "Cobro Coactivo", "dependencia_origen": "Dirección Administrativa de Ejecuciones Fiscales", "tipo_plaza": "Existente", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-02", "situacion": "Provisto", "incluir_default": true, "basico_mensual": 7158811, "factor_aplicado": 0.72252, "basico_anual": 85905732, "factor_anual": 62068609.48, "costo_mensual": 12331195.12, "costo_anual": 147974341.48}, {"id": "EX-13", "direccion": "Cobro Coactivo", "dependencia_origen": "Dirección Administrativa de Ejecuciones Fiscales", "tipo_plaza": "Existente", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-02", "situacion": "Provisto", "incluir_default": true, "basico_mensual": 7158811, "factor_aplicado": 0.72252, "basico_anual": 85905732, "factor_anual": 62068609.48, "costo_mensual": 12331195.12, "costo_anual": 147974341.48}, {"id": "EX-14", "direccion": "Cobro Coactivo", "dependencia_origen": "Dirección Administrativa de Ejecuciones Fiscales", "tipo_plaza": "Existente", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-01", "situacion": "Vacante temporal", "incluir_default": true, "basico_mensual": 6125699, "factor_aplicado": 0.72252, "basico_anual": 73508388, "factor_anual": 53111280.5, "costo_mensual": 10551639.04, "costo_anual": 126619668.5}, {"id": "EX-15", "direccion": "Cobro Coactivo", "dependencia_origen": "Dirección Administrativa de Ejecuciones Fiscales", "tipo_plaza": "Existente", "nivel": "Asistencial", "denominacion": "Auxiliar Administrativo", "codigo_grado": "407-02", "situacion": "Provisto", "incluir_default": true, "basico_mensual": 3471532, "factor_aplicado": 0.72252, "basico_anual": 41658384, "factor_anual": 30099015.61, "costo_mensual": 5979783.3, "costo_anual": 71757399.61}, {"id": "EX-16", "direccion": "Cobro Coactivo", "dependencia_origen": "Dirección Administrativa de Ejecuciones Fiscales", "tipo_plaza": "Existente", "nivel": "Asistencial", "denominacion": "Auxiliar Administrativo", "codigo_grado": "407-02", "situacion": "Provisto", "incluir_default": true, "basico_mensual": 3471532, "factor_aplicado": 0.72252, "basico_anual": 41658384, "factor_anual": 30099015.61, "costo_mensual": 5979783.3, "costo_anual": 71757399.61}, {"id": "AD-01", "direccion": "Tesorería", "dependencia_origen": "Brecha del estudio de cargas", "tipo_plaza": "Adicional", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-02", "situacion": "Escenario de creación", "incluir_default": true, "basico_mensual": 7158811, "factor_aplicado": 0.72252, "basico_anual": 85905732, "factor_anual": 62068609.48, "costo_mensual": 12331195.12, "costo_anual": 147974341.48}, {"id": "AD-02", "direccion": "Tesorería", "dependencia_origen": "Brecha del estudio de cargas", "tipo_plaza": "Adicional", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-02", "situacion": "Escenario de creación", "incluir_default": true, "basico_mensual": 7158811, "factor_aplicado": 0.72252, "basico_anual": 85905732, "factor_anual": 62068609.48, "costo_mensual": 12331195.12, "costo_anual": 147974341.48}, {"id": "AD-03", "direccion": "Tesorería", "dependencia_origen": "Brecha del estudio de cargas", "tipo_plaza": "Adicional", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-02", "situacion": "Escenario de creación", "incluir_default": true, "basico_mensual": 7158811, "factor_aplicado": 0.72252, "basico_anual": 85905732, "factor_anual": 62068609.48, "costo_mensual": 12331195.12, "costo_anual": 147974341.48}, {"id": "AD-04", "direccion": "Tesorería", "dependencia_origen": "Brecha del estudio de cargas", "tipo_plaza": "Adicional", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-02", "situacion": "Escenario de creación", "incluir_default": true, "basico_mensual": 7158811, "factor_aplicado": 0.72252, "basico_anual": 85905732, "factor_anual": 62068609.48, "costo_mensual": 12331195.12, "costo_anual": 147974341.48}, {"id": "AD-05", "direccion": "Tesorería", "dependencia_origen": "Brecha del estudio de cargas", "tipo_plaza": "Adicional", "nivel": "Técnico", "denominacion": "Técnico Administrativo", "codigo_grado": "367-02", "situacion": "Escenario de creación", "incluir_default": true, "basico_mensual": 4396659, "factor_aplicado": 0.72252, "basico_anual": 52759908, "factor_anual": 38120088.73, "costo_mensual": 7573333.06, "costo_anual": 90879996.73}, {"id": "AD-06", "direccion": "Tesorería", "dependencia_origen": "Brecha del estudio de cargas", "tipo_plaza": "Adicional", "nivel": "Técnico", "denominacion": "Técnico Administrativo", "codigo_grado": "367-02", "situacion": "Escenario de creación", "incluir_default": true, "basico_mensual": 4396659, "factor_aplicado": 0.72252, "basico_anual": 52759908, "factor_anual": 38120088.73, "costo_mensual": 7573333.06, "costo_anual": 90879996.73}, {"id": "AD-07", "direccion": "Tesorería", "dependencia_origen": "Brecha del estudio de cargas", "tipo_plaza": "Adicional", "nivel": "Asistencial", "denominacion": "Auxiliar Administrativo", "codigo_grado": "407-02", "situacion": "Escenario de creación", "incluir_default": true, "basico_mensual": 3471532, "factor_aplicado": 0.72252, "basico_anual": 41658384, "factor_anual": 30099015.61, "costo_mensual": 5979783.3, "costo_anual": 71757399.61}, {"id": "AD-08", "direccion": "Cobro Coactivo", "dependencia_origen": "Brecha del estudio de cargas", "tipo_plaza": "Adicional", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-02", "situacion": "Escenario de creación", "incluir_default": true, "basico_mensual": 7158811, "factor_aplicado": 0.72252, "basico_anual": 85905732, "factor_anual": 62068609.48, "costo_mensual": 12331195.12, "costo_anual": 147974341.48}, {"id": "AD-09", "direccion": "Cobro Coactivo", "dependencia_origen": "Brecha del estudio de cargas", "tipo_plaza": "Adicional", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-02", "situacion": "Escenario de creación", "incluir_default": true, "basico_mensual": 7158811, "factor_aplicado": 0.72252, "basico_anual": 85905732, "factor_anual": 62068609.48, "costo_mensual": 12331195.12, "costo_anual": 147974341.48}, {"id": "AD-10", "direccion": "Cobro Coactivo", "dependencia_origen": "Brecha del estudio de cargas", "tipo_plaza": "Adicional", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-02", "situacion": "Escenario de creación", "incluir_default": true, "basico_mensual": 7158811, "factor_aplicado": 0.72252, "basico_anual": 85905732, "factor_anual": 62068609.48, "costo_mensual": 12331195.12, "costo_anual": 147974341.48}, {"id": "AD-11", "direccion": "Cobro Coactivo", "dependencia_origen": "Brecha del estudio de cargas", "tipo_plaza": "Adicional", "nivel": "Profesional", "denominacion": "Profesional Universitario", "codigo_grado": "219-02", "situacion": "Escenario de creación", "incluir_default": true, "basico_mensual": 7158811, "factor_aplicado": 0.72252, "basico_anual": 85905732, "factor_anual": 62068609.48, "costo_mensual": 12331195.12, "costo_anual": 147974341.48}, {"id": "AD-12", "direccion": "Cobro Coactivo", "dependencia_origen": "Brecha del estudio de cargas", "tipo_plaza": "Adicional", "nivel": "Técnico", "denominacion": "Técnico Administrativo", "codigo_grado": "367-02", "situacion": "Escenario de creación", "incluir_default": true, "basico_mensual": 4396659, "factor_aplicado": 0.72252, "basico_anual": 52759908, "factor_anual": 38120088.73, "costo_mensual": 7573333.06, "costo_anual": 90879996.73}];
+  const TASAS = [{"componente": "Salud", "tasa": 0.085, "grupo": "Aportes"}, {"componente": "Pensión", "tasa": 0.12, "grupo": "Aportes"}, {"componente": "ARL", "tasa": 0.00522, "grupo": "Aportes"}, {"componente": "Parafiscales", "tasa": 0.09, "grupo": "Aportes"}, {"componente": "Cesantías", "tasa": 0.1008, "grupo": "Prestaciones y otros"}, {"componente": "Intereses de cesantías", "tasa": 0.0125, "grupo": "Prestaciones y otros"}, {"componente": "Prima de Navidad", "tasa": 0.0933, "grupo": "Prestaciones y otros"}, {"componente": "Prima de servicios", "tasa": 0.0433, "grupo": "Prestaciones y otros"}, {"componente": "Prima de vacaciones", "tasa": 0.045, "grupo": "Prestaciones y otros"}, {"componente": "Vacaciones", "tasa": 0.045, "grupo": "Prestaciones y otros"}, {"componente": "Bonificación por servicios prestados", "tasa": 0.0317, "grupo": "Prestaciones y otros"}, {"componente": "Bonificación por recreación", "tasa": 0.0083, "grupo": "Prestaciones y otros"}, {"componente": "Bonificación días 31 (5 días)", "tasa": 0.0138, "grupo": "Prestaciones y otros"}];
+
+  const SMLMV_2026 = 1750905;
+  const TOPE_2_SMLMV_2026 = 3501810;
+  const AUXILIO_TRANSPORTE_MENSUAL_2026 = 249095;
+  const LS_KEY_INCLUIR = 'vp_incluir_v1';
+  const LS_KEY_DOTACION = 'vp_dotacion_v1';
+
+  const COP = (v) => (v == null || isNaN(v)) ? '—' : v.toLocaleString('es-CO', {style: 'currency', currency: 'COP', maximumFractionDigits: 0});
+  const NUM = (v) => (v == null || isNaN(v)) ? '—' : v.toLocaleString('es-CO', {maximumFractionDigits: 0});
+
+  function leerIncluir() {
+    try { return JSON.parse(localStorage.getItem(LS_KEY_INCLUIR) || '{}'); } catch (e) { return {}; }
+  }
+  function guardarIncluir(obj) {
+    try { localStorage.setItem(LS_KEY_INCLUIR, JSON.stringify(obj)); } catch (e) {}
+  }
+  function leerDotacion() {
+    const v = Number(localStorage.getItem(LS_KEY_DOTACION));
+    return (v && v > 0) ? v : 200000;
+  }
+  function guardarDotacion(v) {
+    try { localStorage.setItem(LS_KEY_DOTACION, String(v)); } catch (e) {}
+  }
+
+  const tasaAportes = TASAS.filter((t) => t.grupo === 'Aportes').reduce((s, t) => s + (t.tasa || 0), 0);
+  const tasaPrestSinAux = TASAS.filter((t) => t.grupo === 'Prestaciones y otros' && t.componente !== 'Auxilio de transporte').reduce((s, t) => s + (t.tasa || 0), 0);
+
+  function calcularItemizado() {
+    const overrides = leerIncluir();
+    const dotacionUnit = leerDotacion();
+    return CARGOS.map((c) => {
+      const incluido = Object.prototype.hasOwnProperty.call(overrides, c.id) ? !!overrides[c.id] : !!c.incluir_default;
+      const basicoAnual = (c.basico_mensual || 0) * 12;
+      const derechoAuxilio = c.basico_mensual <= TOPE_2_SMLMV_2026;
+      const derechoDotacion = c.basico_mensual <= TOPE_2_SMLMV_2026;
+      const auxilioAnual = derechoAuxilio ? AUXILIO_TRANSPORTE_MENSUAL_2026 * 12 : 0;
+      const dotacionAnual = derechoDotacion ? dotacionUnit * 3 : 0;
+      const prestacionesAnual = basicoAnual * tasaPrestSinAux + auxilioAnual;
+      const aportesAnual = basicoAnual * tasaAportes;
+      const devengadosAnual = basicoAnual + auxilioAnual;
+      const totalAnual = devengadosAnual + (prestacionesAnual - auxilioAnual) + aportesAnual + dotacionAnual;
+      const factores = TASAS.map((t) => ({ componente: t.componente, grupo: t.grupo, tasa: t.tasa, valor_mensual: (basicoAnual * (t.tasa || 0)) / 12 }));
+      return {
+        ...c, incluido, basico_anual: basicoAnual,
+        derecho_auxilio: derechoAuxilio, auxilio_transporte_anual: auxilioAnual,
+        derecho_dotacion: derechoDotacion, dotacion_anual: dotacionAnual,
+        prestaciones_anual: prestacionesAnual, aportes_anual: aportesAnual,
+        devengados_anual: devengadosAnual, costo_total_anual: totalAnual, costo_total_mensual: totalAnual / 12,
+        factores
+      };
+    });
+  }
+
+  function calcularConsolidado(itemizado) {
+    const grupos = {};
+    itemizado.filter((r) => r.incluido).forEach((r) => {
+      const key = [r.direccion, r.nivel, r.denominacion, r.codigo_grado].join('|');
+      if (!grupos[key]) grupos[key] = { clave: key, direccion: r.direccion, nivel: r.nivel, denominacion: r.denominacion, codigo_grado: r.codigo_grado, plazas: 0, salarios_anual: 0, prestaciones_anual: 0, aportes_anual: 0, dotacion_anual: 0, total_anual: 0 };
+      const g = grupos[key];
+      g.plazas += 1;
+      g.salarios_anual += r.devengados_anual;
+      g.prestaciones_anual += (r.prestaciones_anual - r.auxilio_transporte_anual);
+      g.aportes_anual += r.aportes_anual;
+      g.dotacion_anual += r.dotacion_anual;
+      g.total_anual += r.costo_total_anual;
+    });
+    return Object.values(grupos);
+  }
+
+  function calcularTotales(itemizado) {
+    const groups = {};
+    itemizado.forEach((r) => {
+      const d = r.direccion || 'Sin dirección';
+      if (!groups[d]) groups[d] = { direccion: d, plazas: 0, salarios_anual: 0, prestaciones_anual: 0, aportes_anual: 0, dotacion_anual: 0, total_anual: 0 };
+      if (r.incluido) {
+        groups[d].plazas += 1;
+        groups[d].salarios_anual += r.devengados_anual;
+        groups[d].prestaciones_anual += (r.prestaciones_anual - r.auxilio_transporte_anual);
+        groups[d].aportes_anual += r.aportes_anual;
+        groups[d].dotacion_anual += r.dotacion_anual;
+        groups[d].total_anual += r.costo_total_anual;
+      }
+    });
+    const rows = Object.values(groups);
+    const total = rows.reduce((acc, g) => ({
+      direccion: 'Total', plazas: acc.plazas + g.plazas,
+      salarios_anual: acc.salarios_anual + g.salarios_anual,
+      prestaciones_anual: acc.prestaciones_anual + g.prestaciones_anual,
+      aportes_anual: acc.aportes_anual + g.aportes_anual,
+      dotacion_anual: acc.dotacion_anual + g.dotacion_anual,
+      total_anual: acc.total_anual + g.total_anual
+    }), { direccion: 'Total', plazas: 0, salarios_anual: 0, prestaciones_anual: 0, aportes_anual: 0, dotacion_anual: 0, total_anual: 0 });
+    total.total_mensual = total.total_anual / 12;
+    rows.push(total);
+    return rows;
+  }
+
+  const DIRS = ['Tesorería', 'Cobro Coactivo'];
+  let abiertos = new Set();
+
+  function render() {
+    const itemizado = calcularItemizado();
+    const consolidado = calcularConsolidado(itemizado);
+    const totales = calcularTotales(itemizado);
+    const totalFila = totales.find((x) => x.direccion === 'Total');
+
+    document.getElementById('tarj-incluidas').textContent = totalFila ? NUM(totalFila.plazas) : '—';
+    document.getElementById('tarj-salarios').textContent = totalFila ? COP(totalFila.salarios_anual) : '—';
+    document.getElementById('tarj-prestaciones').textContent = totalFila ? COP(totalFila.prestaciones_anual) : '—';
+    document.getElementById('tarj-aportes').textContent = totalFila ? COP(totalFila.aportes_anual) : '—';
+    document.getElementById('tarj-total-anual').textContent = totalFila ? COP(totalFila.total_anual) : '—';
+    document.getElementById('tarj-total-mensual').textContent = totalFila ? COP(totalFila.total_mensual) : '—';
+
+    renderConsolidado(consolidado);
+    renderDetalle(itemizado);
+  }
+
+  function renderConsolidado(consolidado) {
+    const root = document.getElementById('consolidado-tablas');
+    root.replaceChildren();
+    DIRS.forEach((dir) => {
+      const rows = consolidado.filter((g) => g.direccion === dir);
+      const section = document.createElement('div');
+      section.className = 'dir';
+      const h3 = document.createElement('h3');
+      h3.textContent = dir;
+      const wrap = document.createElement('div');
+      wrap.className = 'tablewrap';
+      const table = document.createElement('table');
+      table.innerHTML = '<thead><tr>' +
+        '<th>Nivel</th><th>Cargo</th><th>Código-grado</th>' +
+        '<th class="num">Plazas incl.</th><th class="num">Salarios/año</th><th class="num">Prestaciones/año</th>' +
+        '<th class="num">Aportes patronales/año</th><th class="num">Dotación/año</th><th class="num">Total/año</th>' +
+        '</tr></thead><tbody></tbody>';
+      const tbody = table.querySelector('tbody');
+      let tot = { plazas: 0, salarios_anual: 0, prestaciones_anual: 0, aportes_anual: 0, dotacion_anual: 0, total_anual: 0 };
+      rows.forEach((g) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + g.nivel + '</td><td>' + g.denominacion + '</td><td>' + g.codigo_grado + '</td>' +
+          '<td class="num">' + NUM(g.plazas) + '</td><td class="num">' + COP(g.salarios_anual) + '</td>' +
+          '<td class="num">' + COP(g.prestaciones_anual) + '</td><td class="num">' + COP(g.aportes_anual) + '</td>' +
+          '<td class="num">' + COP(g.dotacion_anual) + '</td><td class="num">' + COP(g.total_anual) + '</td>';
+        tbody.appendChild(tr);
+        tot.plazas += g.plazas; tot.salarios_anual += g.salarios_anual; tot.prestaciones_anual += g.prestaciones_anual;
+        tot.aportes_anual += g.aportes_anual; tot.dotacion_anual += g.dotacion_anual; tot.total_anual += g.total_anual;
+      });
+      const trTot = document.createElement('tr');
+      trTot.className = 'total';
+      trTot.innerHTML = '<td colspan="3">Total ' + dir + '</td>' +
+        '<td class="num">' + NUM(tot.plazas) + '</td><td class="num">' + COP(tot.salarios_anual) + '</td>' +
+        '<td class="num">' + COP(tot.prestaciones_anual) + '</td><td class="num">' + COP(tot.aportes_anual) + '</td>' +
+        '<td class="num">' + COP(tot.dotacion_anual) + '</td><td class="num">' + COP(tot.total_anual) + '</td>';
+      tbody.appendChild(trTot);
+      wrap.appendChild(table);
+      section.appendChild(h3);
+      section.appendChild(wrap);
+      root.appendChild(section);
+    });
+  }
+
+  function renderDetalle(itemizado) {
+    const root = document.getElementById('tablas');
+    root.replaceChildren();
+    DIRS.forEach((dir) => {
+      const rows = itemizado.filter((d) => d.direccion === dir);
+      const section = document.createElement('div');
+      section.className = 'dir';
+      const h3 = document.createElement('h3');
+      h3.textContent = dir;
+      const wrap = document.createElement('div');
+      wrap.className = 'tablewrap';
+      const table = document.createElement('table');
+      table.innerHTML = '<thead><tr>' +
+        '<th style="width:36px"></th><th style="width:36px"></th>' +
+        '<th>Nivel</th><th>Cargo</th><th>Código-grado</th><th>Situación</th>' +
+        '<th class="num">Básico mensual</th><th>Aux. transporte</th><th>Dotación</th>' +
+        '<th class="num">Devengados/año</th><th class="num">Prestaciones/año</th><th class="num">Aportes/año</th>' +
+        '<th class="num">Costo mensual</th><th class="num">Costo anual</th>' +
+        '</tr></thead><tbody></tbody>';
+      const tbody = table.querySelector('tbody');
+      const tipos = ['Existente', 'Adicional'];
+      let sub = { mensual: 0, anual: 0, incl: 0 };
+      tipos.forEach((tipo) => {
+        const grupo = rows.filter((d) => d.tipo_plaza === tipo);
+        if (!grupo.length) return;
+        grupo.forEach((d, i) => {
+          const tr = document.createElement('tr');
+          tr.dataset.key = d.id;
+          if (i === 0) tr.classList.add('groupline');
+          if (!d.incluido) tr.classList.add('off');
+
+          const tdChk = document.createElement('td'); tdChk.className = 'nostrike';
+          const chk = document.createElement('input'); chk.type = 'checkbox'; chk.className = 'toggle'; chk.checked = !!d.incluido;
+          chk.setAttribute('aria-label', 'Incluir ' + d.denominacion + ' ' + d.codigo_grado);
+          chk.addEventListener('change', () => {
+            const overrides = leerIncluir();
+            overrides[d.id] = chk.checked;
+            guardarIncluir(overrides);
+            render();
+          });
+          tdChk.appendChild(chk); tr.appendChild(tdChk);
+
+          const tdExp = document.createElement('td'); tdExp.className = 'nostrike';
+          const btnExp = document.createElement('button');
+          btnExp.type = 'button'; btnExp.className = 'expand-btn'; btnExp.textContent = abiertos.has(d.id) ? '▾' : '▸';
+          btnExp.setAttribute('aria-label', 'Ver factores de ' + d.denominacion);
+          btnExp.addEventListener('click', () => {
+            if (abiertos.has(d.id)) abiertos.delete(d.id); else abiertos.add(d.id);
+            render();
+          });
+          tdExp.appendChild(btnExp); tr.appendChild(tdExp);
+
+          const simple = (val) => { const td = document.createElement('td'); td.textContent = val; tr.appendChild(td); };
+          simple(d.nivel);
+          const tdDenom = document.createElement('td');
+          const tag = document.createElement('span');
+          tag.className = 'tag ' + (tipo === 'Existente' ? 'existente' : 'adicional');
+          tag.textContent = tipo;
+          tdDenom.appendChild(document.createTextNode(d.denominacion + ' '));
+          tdDenom.appendChild(tag);
+          tr.appendChild(tdDenom);
+          simple(d.codigo_grado);
+          simple(d.situacion);
+
+          const tdBas = document.createElement('td'); tdBas.className = 'num'; tdBas.textContent = COP(d.basico_mensual); tr.appendChild(tdBas);
+
+          const tdAux = document.createElement('td');
+          const tagAux = document.createElement('span');
+          tagAux.className = 'tag ' + (d.derecho_auxilio ? 'aplica' : 'noaplica');
+          tagAux.textContent = d.derecho_auxilio ? ('Aplica · ' + COP(d.auxilio_transporte_anual / 12) + '/mes') : 'No aplica';
+          tdAux.appendChild(tagAux); tr.appendChild(tdAux);
+
+          const tdDot = document.createElement('td');
+          const tagDot = document.createElement('span');
+          tagDot.className = 'tag ' + (d.derecho_dotacion ? 'aplica' : 'noaplica');
+          tagDot.textContent = d.derecho_dotacion ? ('Aplica · ' + COP(d.dotacion_anual) + '/año') : 'No aplica';
+          tdDot.appendChild(tagDot); tr.appendChild(tdDot);
+
+          const tdDev = document.createElement('td'); tdDev.className = 'num'; tdDev.textContent = COP(d.devengados_anual); tr.appendChild(tdDev);
+          const tdPre = document.createElement('td'); tdPre.className = 'num'; tdPre.textContent = COP(d.prestaciones_anual); tr.appendChild(tdPre);
+          const tdApo = document.createElement('td'); tdApo.className = 'num'; tdApo.textContent = COP(d.aportes_anual); tr.appendChild(tdApo);
+          const tdMen = document.createElement('td'); tdMen.className = 'num'; tdMen.textContent = COP(d.costo_total_mensual); tr.appendChild(tdMen);
+          const tdAnu = document.createElement('td'); tdAnu.className = 'num'; tdAnu.textContent = COP(d.costo_total_anual); tr.appendChild(tdAnu);
+
+          tbody.appendChild(tr);
+
+          const trDet = document.createElement('tr');
+          trDet.className = 'detail-row';
+          trDet.hidden = !abiertos.has(d.id);
+          const tdDet = document.createElement('td'); tdDet.colSpan = 14;
+          const grid = document.createElement('div'); grid.className = 'factores';
+          d.factores.forEach((f) => {
+            const row = document.createElement('div');
+            const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = f.componente + ' (' + (f.tasa * 100).toFixed(2).replace('.', ',') + '%)';
+            const val = document.createElement('span'); val.textContent = COP(f.valor_mensual) + '/mes';
+            row.appendChild(lbl); row.appendChild(val);
+            grid.appendChild(row);
+          });
+          tdDet.appendChild(grid); trDet.appendChild(tdDet); tbody.appendChild(trDet);
+
+          if (d.incluido) { sub.mensual += d.costo_total_mensual; sub.anual += d.costo_total_anual; sub.incl += 1; }
+        });
+      });
+      const trSub = document.createElement('tr');
+      trSub.className = 'subtotal';
+      trSub.innerHTML = '<td colspan="11">Subtotal ' + dir + ' — ' + sub.incl + ' de ' + rows.length + ' cargos incluidos</td>' +
+        '<td></td><td class="num">' + COP(sub.mensual) + '</td><td class="num">' + COP(sub.anual) + '</td>';
+      tbody.appendChild(trSub);
+      wrap.appendChild(table);
+      section.appendChild(h3);
+      section.appendChild(wrap);
+      root.appendChild(section);
+    });
+  }
+
+  const dotInput = document.getElementById('dotacion-input');
+  dotInput.value = leerDotacion();
+  dotInput.addEventListener('change', () => {
+    const v = Math.max(0, Number(dotInput.value) || 0);
+    guardarDotacion(v);
+    dotInput.value = v;
+    render();
+  });
+
+  function marcarTodas(filtroFn) {
+    const overrides = {};
+    CARGOS.forEach((c) => { overrides[c.id] = filtroFn(c); });
+    guardarIncluir(overrides);
+    render();
+  }
+  document.getElementById('btn-todas').addEventListener('click', () => marcarTodas(() => true));
+  document.getElementById('btn-solo-existente').addEventListener('click', () => marcarTodas((c) => c.tipo_plaza === 'Existente'));
+  document.getElementById('btn-ninguna').addEventListener('click', () => marcarTodas(() => false));
+
+  render();
+})();
+</script>
+</body>
+</html>
